@@ -1,8 +1,7 @@
-
 {
   "id": "./",
   "name": "DAMIR CHAT",
-  "short_name": "DAMIR",
+  "short_name": "DAMIR CHAT",
   "description": "Мессенджер DAMIR CHAT",
   "lang": "ru",
   "start_url": "./",
@@ -11,13 +10,5 @@
   "display_override": ["standalone"],
   "orientation": "portrait",
   "background_color": "#ffffff",
-  "theme_color": "#ffffff",
-  "icons": [
-    {
-      "src": "./damir-chat-icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ]
+  "theme_color": "#ffffff"
 }
