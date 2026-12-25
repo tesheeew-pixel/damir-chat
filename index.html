@@ -7,320 +7,1310 @@
 <meta name="theme-color" content="#090b12">
 <title>DAMIR CHAT</title>
 <style>
-:root{color-scheme:dark;--bg:#090b12;--panel:#121725;--panel2:#1a2233;--line:#283248;--blue:#3985ff;--text:#f4f7ff;--muted:#91a0b8}
+:root{
+ color-scheme:dark;
+ --bg:#090b12;
+ --panel:#121725;
+ --panel2:#1a2233;
+ --line:#283248;
+ --blue:#3985ff;
+ --text:#f4f7ff;
+ --muted:#91a0b8
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button,input{font:inherit}button{border:0;cursor:pointer}button:disabled{opacity:.45}
-header{height:62px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#0d1220;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.brand{font-size:21px;font-weight:850}.brand span{color:var(--blue)}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ padding-bottom:85px
+}
+button,input,textarea{font:inherit}
+button{border:0;cursor:pointer}
+button:disabled{opacity:.45}
+header{
+ height:62px;padding:0 16px;
+ display:flex;align-items:center;justify-content:space-between;
+ background:#0d1220;border-bottom:1px solid var(--line);
+ position:sticky;top:0;z-index:5
+}
+.brand{font-size:21px;font-weight:850}
+.brand span{color:var(--blue)}
 #account{font-size:12px;color:var(--muted)}
 main{max-width:1050px;margin:auto;padding:12px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px;margin:10px 0}
-h1{font-size:24px;margin:0 0 8px}h2{font-size:17px;margin:0 0 12px}
-p,.muted{color:var(--muted)}p{line-height:1.45}
-input{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0b101b;color:white;outline:none;margin:6px 0}
-input:focus{border-color:var(--blue)}
-.primary{background:var(--blue);color:white;padding:12px;border-radius:11px;font-weight:700;width:100%;margin-top:7px}
-.secondary,.tool{background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:10px}
+.panel{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:17px;padding:14px;margin:10px 0
+}
+h1{font-size:24px;margin:0 0 8px}
+h2{font-size:17px;margin:0 0 12px}
+p,.muted{color:var(--muted)}
+p{line-height:1.45}
+input,textarea{
+ width:100%;padding:12px;border-radius:11px;
+ border:1px solid var(--line);background:#0b101b;
+ color:white;outline:none;margin:6px 0
+}
+input:focus,textarea:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:75px}
+.primary{
+ background:var(--blue);color:white;padding:12px;
+ border-radius:11px;font-weight:700;width:100%;margin-top:7px
+}
+.secondary,.tool{
+ background:var(--panel2);color:var(--text);
+ padding:9px 12px;border-radius:10px
+}
 .link{background:none;color:#80b1ff;padding:10px 0}
 .hidden{display:none!important}
-#app{display:grid;grid-template-columns:minmax(210px,.8fr) minmax(0,1.5fr);gap:12px}
+
+#app{
+ display:grid;
+ grid-template-columns:minmax(210px,.8fr) minmax(0,1.5fr);
+ gap:12px
+}
 #users,#chat{min-height:65vh}
-.user{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;color:var(--text);padding:10px 5px;border-bottom:1px solid var(--line);border-radius:9px}
+.user{
+ width:100%;display:flex;align-items:center;gap:10px;
+ text-align:left;background:transparent;color:var(--text);
+ padding:10px 5px;border-bottom:1px solid var(--line);
+ border-radius:9px
+}
 .user.selected,.user:active{background:var(--panel2)}
-.avatar{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:#243c68;color:#cfe1ff;font-weight:800}
-.userinfo{min-width:0;flex:1}.username{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:700}
+.avatar{
+ width:40px;height:40px;flex:none;border-radius:50%;
+ display:grid;place-items:center;background:#243c68;
+ color:#cfe1ff;font-weight:800;overflow:hidden;
+ background-size:cover;background-position:center
+}
+.avatar.large{width:80px;height:80px;font-size:27px}
+.userinfo{min-width:0;flex:1}
+.username{
+ display:flex;align-items:center;gap:5px;
+ flex-wrap:wrap;font-weight:700
+}
 .user small{display:block;color:var(--muted);margin-top:4px}
-.verified{width:16px;height:16px;display:inline-grid;place-items:center;border-radius:50%;background:#2785ff;color:white;font-size:11px;font-weight:900}
-#messages{height:43vh;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:8px 2px}
-.bubble{max-width:88%;padding:10px 12px;border-radius:15px;background:#202a3d;align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}
+.verified{
+ width:16px;height:16px;display:inline-grid;
+ place-items:center;border-radius:50%;
+ background:#2785ff;color:white;font-size:11px;
+ font-weight:900;flex:none
+}
+#messages{
+ height:43vh;overflow-y:auto;display:flex;
+ flex-direction:column;gap:9px;padding:8px 2px
+}
+.bubble{
+ max-width:88%;padding:10px 12px;border-radius:15px;
+ background:#202a3d;align-self:flex-start;
+ overflow-wrap:anywhere;white-space:pre-wrap
+}
 .bubble.mine{background:#1766d4;align-self:flex-end}
-.bubble img{display:block;max-width:100%;max-height:250px;border-radius:10px}
-.bubble time{display:block;font-size:10px;opacity:.75;margin-top:6px;text-align:right}
+.bubble time{
+ display:block;font-size:10px;opacity:.75;
+ margin-top:6px;text-align:right
+}
 .read{color:#c6e2ff}
-.msg-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
-.msg-actions button,.reaction{background:#ffffff1c;color:white;border-radius:8px;padding:5px 8px;font-size:12px}
+.msg-actions{
+ display:flex;gap:5px;flex-wrap:wrap;margin-top:7px
+}
+.msg-actions button,.reaction{
+ background:#ffffff1c;color:white;
+ border-radius:8px;padding:5px 8px;font-size:12px
+}
 .reactions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
 #sendrow{display:flex;gap:6px;align-items:center}
 #sendrow input{margin:0;min-width:0}
-#sendrow button{height:44px;min-width:42px;border-radius:11px;background:var(--blue);color:white;font-size:18px}
+#sendrow button{
+ height:44px;min-width:42px;border-radius:11px;
+ background:var(--blue);color:white;font-size:18px
+}
 #voiceButton{background:#29364d!important}
-#status{padding:9px 2px;color:var(--muted);font-size:13px;min-height:28px;overflow-wrap:anywhere}
+#status{
+ padding:9px 2px;color:var(--muted);
+ font-size:13px;min-height:28px;overflow-wrap:anywhere
+}
 .empty{text-align:center;padding:24px 8px;color:var(--muted)}
 .profile-row{display:flex;align-items:center;gap:11px}
 .profile-info{flex:1;min-width:0}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
 #typing{font-size:12px;color:#8db9ff;min-height:18px}
-#pinned{background:#1b2b48;padding:9px;border-radius:9px;font-size:12px;margin:6px 0}
+#pinned{
+ background:#1b2b48;padding:9px;border-radius:9px;
+ font-size:12px;margin:6px 0
+}
 #replyInfo{font-size:12px;color:#a9caff;padding:5px 2px;min-height:18px}
-#photoInput{display:none}
 audio{max-width:230px;width:100%;height:34px;margin-top:5px}
-@media(max-width:620px){main{padding:7px}#app{grid-template-columns:1fr}#users{min-height:0}#chat{min-height:50vh}#messages{height:37vh}.panel{padding:12px}}
+.admin-user{
+ display:flex;align-items:center;gap:10px;
+ padding:10px 0;border-bottom:1px solid var(--line)
+}
+.admin-user .userinfo{flex:1;min-width:0}
+.admin-user button{
+ padding:8px 10px;border-radius:9px;
+ background:#20365a;color:white
+}
+.admin-user button.remove{background:#49232b}
+.profile-form{display:grid;gap:5px}
+
+/* Нижняя навигация */
+#bottomNav{
+ position:fixed;bottom:0;left:0;right:0;
+ z-index:20;
+ display:flex;justify-content:center;gap:0;
+ background:#0d1220;
+ border-top:1px solid var(--line);
+ padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+}
+.nav-button{
+ flex:1;max-width:230px;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ gap:4px;padding:7px 4px;
+ background:transparent;color:#8998b0;
+ border-radius:12px;font-size:11px;
+}
+.nav-icon{font-size:22px;line-height:25px}
+.nav-button.active{
+ color:#80b1ff;
+ background:#1a2c49;
+}
+.nav-button.active .nav-icon{transform:scale(1.06)}
+#profileScreen .profile-card{
+ display:flex;align-items:center;gap:15px;
+ padding:18px 5px
+}
+#profileScreen .profile-details{flex:1;min-width:0}
+#profileScreen .profile-name{font-size:20px;font-weight:800}
+#profileScreen .profile-about{
+ color:var(--muted);margin-top:7px;
+ overflow-wrap:anywhere
+}
+.profile-section-title{
+ font-size:12px;color:var(--muted);
+ text-transform:uppercase;letter-spacing:1px;
+ margin:18px 3px 8px
+}
+.profile-action{
+ width:100%;display:flex;align-items:center;
+ gap:12px;text-align:left;background:var(--panel2);
+ color:white;padding:14px;border-radius:12px;margin:7px 0
+}
+.profile-action .action-icon{font-size:20px;width:27px;text-align:center}
+.profile-action .action-text{flex:1}
+.profile-action small{display:block;color:var(--muted);margin-top:3px}
+#groupsView{min-height:55vh}
+.group-empty{text-align:center;padding:30px 10px;color:var(--muted)}
+@media(max-width:620px){
+ main{padding:7px}
+ #app{grid-template-columns:1fr}
+ #users{min-height:0}
+ #chat{min-height:50vh}
+ #messages{height:37vh}
+ .panel{padding:12px}
+ header{height:56px}
+ #profileScreen .profile-card{align-items:flex-start}
+}
 </style>
 </head>
 <body>
-<header><div class="brand">DAMIR<span> CHAT</span></div><div id="account">Не выполнен вход</div></header>
+
+<header>
+ <div class="brand">DAMIR<span> CHAT</span></div>
+ <div id="account">Не выполнен вход</div>
+</header>
+
 <main>
+
 <section id="auth" class="panel">
-<h1>Добро пожаловать 👋</h1><p>Твой мессенджер DAMIR CHAT.</p>
-<div id="registerFields"><input id="name" placeholder="Твоё имя"></div>
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Пароль (минимум 6 символов)">
-<button id="submitAuth" class="primary">Создать аккаунт</button>
-<button id="toggleAuth" class="link">Уже есть аккаунт? Войти</button>
-<div id="authStatus" class="muted"></div>
+ <h1>Добро пожаловать 👋</h1>
+ <p>Твой мессенджер DAMIR CHAT.</p>
+ <div id="registerFields">
+  <input id="name" placeholder="Твоё имя">
+ </div>
+ <input id="email" type="email" placeholder="Email">
+ <input id="password" type="password" placeholder="Пароль (минимум 6 символов)">
+ <button id="submitAuth" class="primary">Создать аккаунт</button>
+ <button id="toggleAuth" class="link">Уже есть аккаунт? Войти</button>
+ <div id="authStatus" class="muted"></div>
 </section>
 
 <section id="workspace" class="hidden">
-<div class="panel profile-row">
-<div class="avatar" id="myAvatar">D</div>
-<div class="profile-info"><div class="username" id="myName">Профиль</div><div class="muted" id="myPresence">В сети</div></div>
-<div class="actions"><button id="editProfile" class="secondary">Профиль</button><button id="notifyButton" class="secondary">🔔</button><button id="logout" class="secondary">Выйти</button></div>
-</div>
-<div id="app">
-<section id="users" class="panel">
-<h2>Пользователи</h2>
-<button id="createGroup" class="secondary" style="width:100%;margin-bottom:8px">＋ Создать группу</button>
-<input id="search" placeholder="Найти пользователя...">
-<div id="groupList"></div><div id="userList" class="muted">Загрузка...</div>
+
+<!-- ВКЛАДКА ЧАТЫ -->
+<section id="chatsView">
+ <div id="app">
+  <section id="users" class="panel">
+   <h2>Пользователи</h2>
+   <input id="search" placeholder="Найти пользователя...">
+   <div id="userList" class="muted">Загрузка...</div>
+  </section>
+
+  <section id="chat" class="panel">
+   <h2 id="chatTitle">Выбери собеседника</h2>
+   <div id="chatPresence" class="muted"></div>
+   <div id="pinned" class="hidden"></div>
+   <div id="typing"></div>
+   <div id="messages">
+    <div class="empty">Открой чат с пользователем.</div>
+   </div>
+   <div id="replyInfo"></div>
+   <div id="sendrow">
+    <button id="voiceButton" title="Голосовое сообщение">🎙</button>
+    <input id="messageInput" placeholder="Напиши сообщение..." disabled>
+    <button id="send" disabled>➤</button>
+   </div>
+   <div class="muted" id="voiceStatus"></div>
+  </section>
+ </div>
 </section>
-<section id="chat" class="panel">
-<h2 id="chatTitle">Выбери собеседника</h2>
-<div id="chatPresence" class="muted"></div>
-<div id="pinned" class="hidden"></div>
-<div id="typing"></div>
-<div id="messages"><div class="empty">Открой чат с пользователем.</div></div>
-<div id="replyInfo"></div>
-<div id="sendrow">
-<button id="voiceButton" title="Голосовое сообщение">🎙</button>
-<input id="messageInput" placeholder="Напиши сообщение..." disabled>
-<button id="send" disabled>➤</button>
-</div>
-<div class="muted" id="voiceStatus"></div>
+
+<!-- ВКЛАДКА ГРУППЫ -->
+<section id="groupsView" class="hidden">
+ <div class="panel">
+  <div class="profile-row">
+   <div class="profile-info">
+    <h2 style="margin-bottom:4px">👥 Мои группы</h2>
+    <div class="muted">Групповые переписки</div>
+   </div>
+   <button id="createGroup" class="primary" style="width:auto;margin:0">＋ Создать</button>
+  </div>
+  <div id="groupList" style="margin-top:12px">
+   <div class="group-empty">Загрузка групп...</div>
+  </div>
+ </div>
 </section>
-</div>
+
+<!-- ВКЛАДКА ПРОФИЛЬ -->
+<section id="profileScreen" class="hidden">
+
+ <div class="panel">
+  <div class="profile-card">
+   <div class="avatar large" id="myAvatar">D</div>
+   <div class="profile-details">
+    <div class="username profile-name" id="myName">Профиль</div>
+    <div class="muted" id="myPresence">🟢 В сети</div>
+    <div class="profile-about" id="myAbout">Расскажи о себе</div>
+   </div>
+  </div>
+  <button id="editProfile" class="primary">✏️ Редактировать профиль</button>
+ </div>
+
+ <div id="profilePanel" class="panel hidden">
+  <h2>⚙️ Настройки профиля</h2>
+  <div class="profile-form">
+   <label>Имя</label>
+   <input id="profileName" maxlength="40" placeholder="Твоё имя">
+   <label>О себе</label>
+   <textarea id="profileAbout" maxlength="160" placeholder="Расскажи о себе"></textarea>
+   <label>Ссылка на фотографию профиля</label>
+   <input id="profileAvatar" type="url" placeholder="https://example.com/photo.jpg">
+   <p class="muted">Укажи прямую ссылку на изображение. Загрузка файлов пока не подключена.</p>
+   <button id="saveProfile" class="primary">Сохранить профиль</button>
+   <button id="closeProfile" class="secondary">Закрыть</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <div class="profile-section-title">Настройки</div>
+  <button id="profileNotify" class="profile-action">
+   <span class="action-icon">🔔</span>
+   <span class="action-text">Уведомления<small>Разрешить уведомления о сообщениях</small></span>
+   <span>›</span>
+  </button>
+  <button id="profileLogout" class="profile-action">
+   <span class="action-icon">🚪</span>
+   <span class="action-text">Выйти из аккаунта<small>Завершить текущий сеанс</small></span>
+   <span>›</span>
+  </button>
+ </div>
+
+ <section id="adminPanel" class="panel hidden">
+  <h2>👑 Панель создателя</h2>
+  <p>Выдавай и забирай синие галочки у пользователей.</p>
+  <input id="adminSearch" placeholder="Найти пользователя...">
+  <div id="adminUsers">Загрузка пользователей...</div>
+ </section>
+
+ <div class="panel muted" style="text-align:center">
+  DAMIR CHAT · Версия 2.0
+  <br>
+  <span style="font-size:12px">Создано с ❤️</span>
+ </div>
 </section>
+
+</section>
+
 <div id="status"></div>
 </main>
 
+<!-- НИЖНЕЕ МЕНЮ -->
+<nav id="bottomNav" class="hidden">
+ <button class="nav-button active" data-tab="chats">
+  <span class="nav-icon">💬</span>
+  <span>Чаты</span>
+ </button>
+ <button class="nav-button" data-tab="groups">
+  <span class="nav-icon">👥</span>
+  <span>Группы</span>
+ </button>
+ <button class="nav-button" data-tab="profile">
+  <span class="nav-icon">👤</span>
+  <span>Профиль</span>
+ </button>
+</nav>
+
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,updateProfile,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,collection,doc,setDoc,getDoc,addDoc,onSnapshot,serverTimestamp,updateDoc,deleteDoc,arrayUnion,arrayRemove,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{
+ getAuth,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,onAuthStateChanged,
+ updateProfile,signOut
+}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{
+ getFirestore,collection,doc,setDoc,addDoc,
+ onSnapshot,serverTimestamp,updateDoc,deleteDoc,
+ arrayUnion,arrayRemove,query,where
+}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
-apiKey:"AIzaSyA0YdwraiZqPRzBIr-rmQgDjB7SadoW484",
-authDomain:"damir-chat-e8bf9.firebaseapp.com",
-projectId:"damir-chat-e8bf9",
-storageBucket:"damir-chat-e8bf9.firebasestorage.app",
-messagingSenderId:"42258517974",
-appId:"1:42258517974:web:b804b2d73ee2eda454de77",
-measurementId:"G-NNFJ25CT1W"
+ apiKey:"AIzaSyA0YdwraiZqPRzBIr-rmQgDjB7SadoW484",
+ authDomain:"damir-chat-e8bf9.firebaseapp.com",
+ projectId:"damir-chat-e8bf9",
+ storageBucket:"damir-chat-e8bf9.firebasestorage.app",
+ messagingSenderId:"42258517974",
+ appId:"1:42258517974:web:b804b2d73ee2eda454de77",
+ measurementId:"G-NNFJ25CT1W"
 };
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
-const CREATOR_EMAIL="tesheeew@gmail.com",CREATOR_NICK="DamirAI_sozdatel";
+
+const CREATOR_EMAIL="tesheeew@gmail.com";
+const CREATOR_NICK="DamirAI_sozdatel";
+
 let registering=true,currentUser=null,allUsers=[],activeChat=null;
 let stopMessages=null,stopUsers=null,stopChats=null,stopChatInfo=null;
 let presenceTimer=null,typingTimer=null,replyTarget=null,sending=false;
-let notificationPermission="default",firstSnapshot=true,mediaRecorder=null,voiceChunks=[];
-let recording=false;
+let notificationPermission="default",firstSnapshot=true;
+let mediaRecorder=null,voiceChunks=[],recording=false;
+let currentTab="chats";
 
-function isCreator(u){return(u?.email||"").toLowerCase()===CREATOR_EMAIL}
-function displayName(u){return isCreator(u)?CREATOR_NICK:(u?.name||u?.displayName||"Пользователь")}
-function verifiedMark(u){if(!isCreator(u))return null;const x=document.createElement("span");x.className="verified";x.textContent="✓";x.title="Создатель DAMIR CHAT";return x}
-function say(t,err=false){$("status").textContent=t;$("status").style.color=err?"#ff8b8b":"#91a0b8"}
-function errText(e){const m={"auth/email-already-in-use":"Этот email уже зарегистрирован.","auth/invalid-email":"Проверь email.","auth/weak-password":"Пароль должен содержать минимум 6 символов.","auth/invalid-credential":"Неверный email или пароль.","auth/network-request-failed":"Нет соединения с интернетом.","permission-denied":"Firebase запретил операцию. Нужно обновить Rules.","unavailable":"Firebase временно недоступен."};return m[e?.code]||e?.message||"Неизвестная ошибка."}
+function isCreator(u){
+ return (u?.email||"").toLowerCase()===CREATOR_EMAIL;
+}
+function displayName(u){
+ return u?.name||u?.displayName||"Пользователь";
+}
+function verifiedMark(u){
+ if(!u?.verified)return null;
+ const x=document.createElement("span");
+ x.className="verified";
+ x.textContent="✓";
+ x.title="Подтверждённый пользователь";
+ return x;
+}
+function say(t,err=false){
+ $("status").textContent=t;
+ $("status").style.color=err?"#ff8b8b":"#91a0b8";
+}
+function errText(e){
+ const m={
+ "auth/email-already-in-use":"Этот email уже зарегистрирован.",
+ "auth/invalid-email":"Проверь email.",
+ "auth/weak-password":"Пароль должен содержать минимум 6 символов.",
+ "auth/invalid-credential":"Неверный email или пароль.",
+ "auth/network-request-failed":"Нет соединения с интернетом.",
+ "permission-denied":"Firebase запретил операцию. Проверь Rules.",
+ "unavailable":"Firebase временно недоступен."
+ };
+ return m[e?.code]||e?.message||"Неизвестная ошибка.";
+}
 function directId(a,b){return[a,b].sort().join("_")}
 function chatRef(){return doc(db,"chats",activeChat.id)}
 function safeText(s){return String(s||"").slice(0,4000)}
 
-$("toggleAuth").onclick=()=>{registering=!registering;$("registerFields").classList.toggle("hidden",!registering);$("submitAuth").textContent=registering?"Создать аккаунт":"Войти";$("toggleAuth").textContent=registering?"Уже есть аккаунт? Войти":"Нет аккаунта? Зарегистрироваться";$("authStatus").textContent=""};
-$("submitAuth").onclick=async()=>{
-const email=$("email").value.trim().toLowerCase(),password=$("password").value,name=$("name").value.trim();
-if(!email||!password||(registering&&!name)){$("authStatus").textContent="Заполни все поля.";return}
-if(password.length<6){$("authStatus").textContent="Пароль должен быть не короче 6 символов.";return}
-$("submitAuth").disabled=true;$("authStatus").textContent="Подключаемся...";
-try{
-if(registering){const c=await createUserWithEmailAndPassword(auth,email,password),nick=email===CREATOR_EMAIL?CREATOR_NICK:name;await updateProfile(c.user,{displayName:nick});await setDoc(doc(db,"users",c.user.uid),{uid:c.user.uid,name:nick,email,about:"",online:true,lastSeen:serverTimestamp(),createdAt:serverTimestamp()})}
-else await signInWithEmailAndPassword(auth,email,password);
-}catch(e){$("authStatus").textContent=errText(e)}
-finally{$("submitAuth").disabled=false}
+function makeAvatar(el,u,large=false){
+ el.className="avatar"+(large?" large":"");
+ el.textContent=(displayName(u)[0]||"D").toUpperCase();
+ el.style.backgroundImage="";
+ if(u?.avatar){
+  el.style.backgroundImage=`url("${String(u.avatar).replace(/["\\]/g,"")}")`;
+  el.textContent="";
+ }
+}
+
+function switchTab(tab){
+ currentTab=tab;
+
+ $("chatsView").classList.toggle("hidden",tab!=="chats");
+ $("groupsView").classList.toggle("hidden",tab!=="groups");
+ $("profileScreen").classList.toggle("hidden",tab!=="profile");
+
+ document.querySelectorAll(".nav-button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.tab===tab);
+ });
+
+ if(tab==="profile"){
+  updateProfileScreen();
+ }
+}
+
+document.querySelectorAll(".nav-button").forEach(b=>{
+ b.onclick=()=>switchTab(b.dataset.tab);
+});
+
+function updateMyHeader(){
+ const me=allUsers.find(u=>u.uid===currentUser?.uid)||{};
+ $("myName").replaceChildren(
+  document.createTextNode(displayName(me)),
+  verifiedMark(me)||document.createTextNode("")
+ );
+ makeAvatar($("myAvatar"),me,true);
+ $("account").textContent=displayName(me);
+ $("myAbout").textContent=me.about||"Расскажи о себе";
+ $("myPresence").textContent=me.online?"🟢 В сети":"⚫ Не в сети";
+}
+
+function updateProfileScreen(){
+ const me=allUsers.find(u=>u.uid===currentUser?.uid)||{};
+ $("myName").replaceChildren(
+  document.createTextNode(displayName(me)),
+  verifiedMark(me)||document.createTextNode("")
+ );
+ makeAvatar($("myAvatar"),me,true);
+ $("myAbout").textContent=me.about||"Расскажи о себе";
+ $("myPresence").textContent=me.online?"🟢 В сети":"⚫ Не в сети";
+}
+
+$("toggleAuth").onclick=()=>{
+ registering=!registering;
+ $("registerFields").classList.toggle("hidden",!registering);
+ $("submitAuth").textContent=registering?"Создать аккаунт":"Войти";
+ $("toggleAuth").textContent=registering?
+  "Уже есть аккаунт? Войти":
+  "Нет аккаунта? Зарегистрироваться";
+ $("authStatus").textContent="";
 };
-$("logout").onclick=async()=>{await setPresence(false);await signOut(auth)};
+
+$("submitAuth").onclick=async()=>{
+ const email=$("email").value.trim().toLowerCase();
+ const password=$("password").value;
+ const name=$("name").value.trim();
+
+ if(!email||!password||(registering&&!name)){
+  $("authStatus").textContent="Заполни все поля.";
+  return;
+ }
+ if(password.length<6){
+  $("authStatus").textContent="Пароль должен быть не короче 6 символов.";
+  return;
+ }
+
+ $("submitAuth").disabled=true;
+ $("authStatus").textContent="Подключаемся...";
+
+ try{
+  if(registering){
+   const c=await createUserWithEmailAndPassword(auth,email,password);
+   const nick=email===CREATOR_EMAIL?CREATOR_NICK:name;
+   await updateProfile(c.user,{displayName:nick});
+   await setDoc(doc(db,"users",c.user.uid),{
+    uid:c.user.uid,name:nick,email,
+    about:"",avatar:"",online:true,
+    lastSeen:serverTimestamp(),
+    createdAt:serverTimestamp()
+   });
+  }else{
+   await signInWithEmailAndPassword(auth,email,password);
+  }
+ }catch(e){
+  $("authStatus").textContent=errText(e);
+ }finally{
+  $("submitAuth").disabled=false;
+ }
+};
+
+async function logout(){
+ await setPresence(false);
+ await signOut(auth);
+}
+$("profileLogout").onclick=logout;
+
 $("search").oninput=renderUsers;
+$("adminSearch").oninput=renderAdminUsers;
 $("send").onclick=()=>sendMessage();
-$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
+
+$("messageInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
+});
 $("messageInput").addEventListener("input",()=>setTyping(true));
 $("messageInput").addEventListener("blur",()=>setTyping(false));
-$("notifyButton").onclick=async()=>{if(!("Notification"in window)){say("Уведомления не поддерживаются.");return}notificationPermission=await Notification.requestPermission();say(notificationPermission==="granted"?"Уведомления включены ✓":"Разрешение не получено.")};
-$("editProfile").onclick=editProfile;
+
+async function requestNotifications(){
+ if(!("Notification"in window)){
+  say("Уведомления не поддерживаются.");
+  return;
+ }
+ notificationPermission=await Notification.requestPermission();
+ say(notificationPermission==="granted"?
+  "Уведомления включены ✓":"Разрешение не получено.");
+}
+$("profileNotify").onclick=requestNotifications;
+
+$("editProfile").onclick=openProfile;
+$("closeProfile").onclick=()=>$("profilePanel").classList.add("hidden");
+$("saveProfile").onclick=saveProfile;
 $("createGroup").onclick=createGroup;
 $("voiceButton").onclick=toggleRecording;
 
 onAuthStateChanged(auth,async user=>{
-currentUser=user;
-$("auth").classList.toggle("hidden",!!user);$("workspace").classList.toggle("hidden",!user);
-stopAll();clearInterval(presenceTimer);activeChat=null;allUsers=[];
-if(!user){$("account").textContent="Не выполнен вход";$("messageInput").disabled=true;$("send").disabled=true;$("messages").innerHTML='<div class="empty">Войди, чтобы начать переписку.</div>';return}
-const nick=isCreator(user)?CREATOR_NICK:(user.displayName||"Пользователь");
-$("account").textContent=nick;$("myName").textContent=nick;$("myName").append(verifiedMark(user)||document.createTextNode(""));$("myAvatar").textContent=nick[0].toUpperCase();
-try{
-if(isCreator(user)&&user.displayName!==CREATOR_NICK)await updateProfile(user,{displayName:CREATOR_NICK});
-await setDoc(doc(db,"users",user.uid),{uid:user.uid,name:nick,email:(user.email||"").toLowerCase(),online:true,lastSeen:serverTimestamp()},{merge:true});
-startPresence();watchUsers();watchGroups();
-}catch(e){say("Ошибка профиля: "+errText(e),true)}
-});
-function stopAll(){[stopMessages,stopUsers,stopChats,stopChatInfo].forEach(f=>{if(f)f()});stopMessages=stopUsers=stopChats=stopChatInfo=null}
-async function setPresence(online){if(!currentUser)return;try{await setDoc(doc(db,"users",currentUser.uid),{online,lastSeen:serverTimestamp()},{merge:true})}catch(e){console.warn(e)}}
-function startPresence(){setPresence(true);presenceTimer=setInterval(()=>setPresence(true),60000)}
-window.addEventListener("pagehide",()=>{if(currentUser)setPresence(false)});
+ currentUser=user;
+ $("auth").classList.toggle("hidden",!!user);
+ $("workspace").classList.toggle("hidden",!user);
+ $("bottomNav").classList.toggle("hidden",!user);
 
-async function editProfile(){
-const old=allUsers.find(u=>u.uid===currentUser.uid)||{};
-const name=prompt("Твоё имя:",displayName(old)||currentUser.displayName||"");if(name===null)return;
-const about=prompt("О себе:",old.about||"");if(about===null)return;
-if(!name.trim()){say("Имя не может быть пустым.",true);return}
-try{await updateProfile(currentUser,{displayName:name.trim()});await updateDoc(doc(db,"users",currentUser.uid),{name:name.trim(),about:about.trim().slice(0,160)});$("myName").textContent=name.trim();$("myName").append(verifiedMark(currentUser)||document.createTextNode(""));say("Профиль обновлён ✓")}
-catch(e){say(errText(e),true)}
+ stopAll();
+ clearInterval(presenceTimer);
+ activeChat=null;
+ allUsers=[];
+ $("profilePanel").classList.add("hidden");
+ $("adminPanel").classList.add("hidden");
+
+ if(!user){
+  $("account").textContent="Не выполнен вход";
+  $("messageInput").disabled=true;
+  $("send").disabled=true;
+  $("messages").innerHTML=
+   '<div class="empty">Войди, чтобы начать переписку.</div>';
+  return;
+ }
+
+ switchTab("chats");
+
+ const nick=isCreator(user)?
+  CREATOR_NICK:(user.displayName||"Пользователь");
+
+ try{
+  await setDoc(doc(db,"users",user.uid),{
+   uid:user.uid,
+   name:nick,
+   email:(user.email||"").toLowerCase(),
+   online:true,
+   lastSeen:serverTimestamp()
+  },{merge:true});
+
+  if(isCreator(user)){
+   await updateDoc(doc(db,"users",user.uid),{verified:true});
+   $("adminPanel").classList.remove("hidden");
+  }
+
+  startPresence();
+  watchUsers();
+  watchGroups();
+
+ }catch(e){
+  say("Ошибка профиля: "+errText(e),true);
+ }
+});
+
+function stopAll(){
+ [stopMessages,stopUsers,stopChats,stopChatInfo].forEach(f=>{
+  if(f)f();
+ });
+ stopMessages=stopUsers=stopChats=stopChatInfo=null;
 }
-function watchUsers(){stopUsers=onSnapshot(collection(db,"users"),s=>{allUsers=s.docs.map(d=>d.data()).filter(u=>u.uid);renderUsers()},e=>say(errText(e),true))}
+
+async function setPresence(online){
+ if(!currentUser)return;
+ try{
+  await setDoc(doc(db,"users",currentUser.uid),{
+   online,lastSeen:serverTimestamp()
+  },{merge:true});
+ }catch(e){
+  console.warn(e);
+ }
+}
+function startPresence(){
+ setPresence(true);
+ presenceTimer=setInterval(()=>setPresence(true),60000);
+}
+window.addEventListener("pagehide",()=>{
+ if(currentUser)setPresence(false);
+});
+
+function openProfile(){
+ const me=allUsers.find(u=>u.uid===currentUser.uid)||{};
+ $("profileName").value=me.name||currentUser.displayName||"";
+ $("profileAbout").value=me.about||"";
+ $("profileAvatar").value=me.avatar||"";
+ $("profilePanel").classList.remove("hidden");
+ $("profilePanel").scrollIntoView({behavior:"smooth"});
+}
+
+async function saveProfile(){
+ const name=$("profileName").value.trim();
+ const about=$("profileAbout").value.trim().slice(0,160);
+ const avatar=$("profileAvatar").value.trim();
+
+ if(!name){
+  say("Имя не может быть пустым.",true);
+  return;
+ }
+ if(avatar&&!/^https:\/\/.+/i.test(avatar)){
+  say("Ссылка на фотографию должна начинаться с https://",true);
+  return;
+ }
+
+ $("saveProfile").disabled=true;
+ try{
+  await updateProfile(currentUser,{displayName:name});
+  await updateDoc(doc(db,"users",currentUser.uid),{
+   name,about,avatar
+  });
+  $("profilePanel").classList.add("hidden");
+  updateProfileScreen();
+  say("Профиль обновлён ✓");
+ }catch(e){
+  say(errText(e),true);
+ }finally{
+  $("saveProfile").disabled=false;
+ }
+}
+
+function watchUsers(){
+ stopUsers=onSnapshot(collection(db,"users"),s=>{
+  allUsers=s.docs.map(d=>d.data()).filter(u=>u.uid);
+  updateMyHeader();
+  if(currentTab==="profile")updateProfileScreen();
+  renderUsers();
+  if(isCreator(currentUser))renderAdminUsers();
+ },e=>say(errText(e),true));
+}
+
 function renderUsers(){
-const box=$("userList");box.replaceChildren();
-const term=$("search").value.trim().toLowerCase();
-const users=allUsers.filter(u=>u.uid!==currentUser.uid&&displayName(u).toLowerCase().includes(term));
-if(!users.length){box.textContent="Пользователей пока нет.";return}
-users.forEach(u=>{
-const b=document.createElement("button");b.className="user"+(activeChat?.members?.length===2&&activeChat.members.includes(u.uid)?" selected":"");
-const a=document.createElement("span");a.className="avatar";a.textContent=displayName(u)[0].toUpperCase();
-const info=document.createElement("span");info.className="userinfo";
-const n=document.createElement("span");n.className="username";n.append(document.createTextNode(displayName(u)),verifiedMark(u)||document.createTextNode(""));
-const sm=document.createElement("small");sm.textContent=u.online?"🟢 В сети":"⚫ Не в сети";info.append(n,sm);b.append(a,info);b.onclick=()=>openDirect(u);box.append(b)
-})
+ const box=$("userList");
+ box.replaceChildren();
+ const term=$("search").value.trim().toLowerCase();
+ const users=allUsers.filter(u=>
+  u.uid!==currentUser.uid&&
+  displayName(u).toLowerCase().includes(term)
+ );
+
+ if(!users.length){
+  box.textContent="Пользователей пока нет.";
+  return;
+ }
+
+ users.forEach(u=>{
+  const b=document.createElement("button");
+  b.className="user"+
+   (activeChat?.members?.length===2&&
+    activeChat.members.includes(u.uid)?" selected":"");
+
+  const a=document.createElement("span");
+  makeAvatar(a,u);
+
+  const info=document.createElement("span");
+  info.className="userinfo";
+
+  const n=document.createElement("span");
+  n.className="username";
+  n.append(
+   document.createTextNode(displayName(u)),
+   verifiedMark(u)||document.createTextNode("")
+  );
+
+  const sm=document.createElement("small");
+  sm.textContent=u.online?"🟢 В сети":"⚫ Не в сети";
+
+  info.append(n,sm);
+  b.append(a,info);
+  b.onclick=()=>openDirect(u);
+  box.append(b);
+ });
 }
+
+function renderAdminUsers(){
+ if(!isCreator(currentUser))return;
+
+ const box=$("adminUsers");
+ box.replaceChildren();
+ const term=$("adminSearch").value.trim().toLowerCase();
+
+ const users=allUsers.filter(u=>
+  u.uid!==currentUser.uid&&
+  (
+   displayName(u).toLowerCase().includes(term)||
+   (u.email||"").toLowerCase().includes(term)
+  )
+ );
+
+ if(!users.length){
+  box.textContent="Пользователей не найдено.";
+  return;
+ }
+
+ users.forEach(u=>{
+  const row=document.createElement("div");
+  row.className="admin-user";
+
+  const avatar=document.createElement("span");
+  makeAvatar(avatar,u);
+
+  const info=document.createElement("span");
+  info.className="userinfo";
+
+  const name=document.createElement("div");
+  name.className="username";
+  name.append(
+   document.createTextNode(displayName(u)),
+   verifiedMark(u)||document.createTextNode("")
+  );
+
+  const email=document.createElement("small");
+  email.textContent=u.email||"Email не указан";
+  info.append(name,email);
+
+  const btn=document.createElement("button");
+  btn.textContent=u.verified?"Снять ✓":"Выдать ✓";
+  if(u.verified)btn.className="remove";
+  btn.onclick=()=>changeVerification(u,!u.verified,btn);
+
+  row.append(avatar,info,btn);
+  box.append(row);
+ });
+}
+
+async function changeVerification(u,value,btn){
+ if(!isCreator(currentUser)){
+  say("Нет доступа.",true);
+  return;
+ }
+ if(!confirm((value?"Выдать":"Снять")+
+  " синюю галочку пользователю "+displayName(u)+"?"))return;
+
+ btn.disabled=true;
+ try{
+  await updateDoc(doc(db,"users",u.uid),{verified:value});
+  say(value?"Галочка выдана ✓":"Галочка снята.");
+ }catch(e){
+  say("Не удалось изменить галочку: "+errText(e),true);
+ }finally{
+  btn.disabled=false;
+ }
+}
+
 function watchGroups(){
-stopChats=onSnapshot(query(collection(db,"chats"),where("members","array-contains",currentUser.uid)),s=>{
-const box=$("groupList");box.replaceChildren();
-s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.type==="group").forEach(c=>{
-const b=document.createElement("button");b.className="user";b.innerHTML='<span class="avatar">👥</span>';
-const t=document.createElement("span");t.className="userinfo";t.textContent=c.title||"Группа";b.append(t);b.onclick=()=>openGroup(c);box.append(b)
-})
-},e=>console.warn("Group list",e))
+ stopChats=onSnapshot(
+  query(collection(db,"chats"),
+   where("members","array-contains",currentUser.uid)),
+  s=>{
+   const box=$("groupList");
+   box.replaceChildren();
+
+   const groups=s.docs
+    .map(d=>({id:d.id,...d.data()}))
+    .filter(c=>c.type==="group");
+
+   if(!groups.length){
+    const empty=document.createElement("div");
+    empty.className="group-empty";
+    empty.textContent="У тебя пока нет групп. Создай первую группу!";
+    box.append(empty);
+    return;
+   }
+
+   groups.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="user";
+
+    const a=document.createElement("span");
+    a.className="avatar";
+    a.textContent="👥";
+
+    const t=document.createElement("span");
+    t.className="userinfo";
+
+    const title=document.createElement("div");
+    title.className="username";
+    title.textContent=c.title||"Группа";
+
+    const small=document.createElement("small");
+    small.textContent=(c.members?.length||0)+" участников";
+
+    t.append(title,small);
+    b.append(a,t);
+    b.onclick=()=>{
+     openGroup(c);
+     switchTab("chats");
+    };
+    box.append(b);
+   });
+  },
+  e=>say("Ошибка загрузки групп: "+errText(e),true)
+ );
 }
+
 async function openDirect(u){
-const id=directId(currentUser.uid,u.uid),members=[currentUser.uid,u.uid].sort();
-try{await setDoc(doc(db,"chats",id),{members,type:"direct",updatedAt:serverTimestamp()},{merge:true});openChat({id,members,type:"direct",title:displayName(u),other:u})}
-catch(e){say("Не удалось открыть чат: "+errText(e),true)}
+ const id=directId(currentUser.uid,u.uid);
+ const members=[currentUser.uid,u.uid].sort();
+
+ try{
+  await setDoc(doc(db,"chats",id),{
+   members,type:"direct",updatedAt:serverTimestamp()
+  },{merge:true});
+
+  openChat({
+   id,members,type:"direct",
+   title:displayName(u),other:u
+  });
+ }catch(e){
+  say("Не удалось открыть чат: "+errText(e),true);
+ }
 }
-function openGroup(c){openChat({...c,other:null,title:c.title||"Группа"})}
+
+function openGroup(c){
+ openChat({...c,other:null,title:c.title||"Группа"});
+}
+
 async function createGroup(){
-const raw=prompt("Введи имена участников через запятую.\nНапример: Алексей, Мария");if(!raw)return;
-const names=raw.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
-const chosen=allUsers.filter(u=>u.uid!==currentUser.uid&&names.includes(displayName(u).toLowerCase()));
-if(!chosen.length){say("Не нашёл пользователей с такими именами.",true);return}
-const title=prompt("Название группы:","Новая группа");if(!title?.trim())return;
-const members=[currentUser.uid,...chosen.map(u=>u.uid)];
-const id="group_"+crypto.randomUUID();
-try{const data={members,type:"group",title:title.trim().slice(0,50),createdBy:currentUser.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),typing:{}};await setDoc(doc(db,"chats",id),data);openChat({id,...data,title:data.title});say("Группа создана ✓")}
-catch(e){say("Ошибка создания группы: "+errText(e),true)}
+ const raw=prompt(
+  "Введи имена участников через запятую.\nНапример: Алексей, Мария"
+ );
+ if(!raw)return;
+
+ const names=raw.split(",")
+  .map(x=>x.trim().toLowerCase())
+  .filter(Boolean);
+
+ const chosen=allUsers.filter(u=>
+  u.uid!==currentUser.uid&&
+  names.includes(displayName(u).toLowerCase())
+ );
+
+ if(!chosen.length){
+  say("Не нашёл пользователей с такими именами.",true);
+  return;
+ }
+
+ const title=prompt("Название группы:","Новая группа");
+ if(!title?.trim())return;
+
+ const members=[currentUser.uid,...chosen.map(u=>u.uid)];
+ const id="group_"+crypto.randomUUID();
+
+ try{
+  const data={
+   members,
+   type:"group",
+   title:title.trim().slice(0,50),
+   createdBy:currentUser.uid,
+   createdAt:serverTimestamp(),
+   updatedAt:serverTimestamp(),
+   typing:{}
+  };
+
+  await setDoc(doc(db,"chats",id),data);
+  openChat({id,...data,title:data.title});
+  switchTab("chats");
+  say("Группа создана ✓");
+ }catch(e){
+  say("Ошибка создания группы: "+errText(e),true);
+ }
 }
+
 async function openChat(c){
-stopMessages?.();stopChatInfo?.();activeChat=c;replyTarget=null;firstSnapshot=true;
-$("replyInfo").textContent="";$("chatTitle").textContent=c.title||"Чат";
-$("chatPresence").textContent=c.type==="group"?(c.members.length+" участников"):(c.other?.online?"🟢 В сети":"⚫ Не в сети");
-$("messages").innerHTML='<div class="empty">Загружаем сообщения...</div>';$("messageInput").disabled=false;$("send").disabled=false;
-$("pinned").classList.add("hidden");$("typing").textContent="";
-stopChatInfo=onSnapshot(doc(db,"chats",c.id),s=>{
-if(!s.exists())return;const d=s.data();
-if(d.pinnedMessageText){$("pinned").textContent="📌 Закреплено: "+d.pinnedMessageText;$("pinned").classList.remove("hidden")}else $("pinned").classList.add("hidden");
-const typing=Object.entries(d.typing||{}).filter(([uid,v])=>uid!==currentUser.uid&&v).map(([uid])=>allUsers.find(u=>u.uid===uid)?.name||"Участник");
-$("typing").textContent=typing.length?(typing.join(", ")+" печатает…"):"";
-});
-stopMessages=onSnapshot(collection(db,"chats",c.id,"messages"),snap=>{
-const msgs=snap.docs.map(d=>({id:d.id,...d.data(),ref:d.ref})).sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));
-renderMessages(msgs);
-if(firstSnapshot){firstSnapshot=false;snap.docs.forEach(d=>{const m=d.data();if(m.senderId!==currentUser.uid&&!(m.readBy||[]).includes(currentUser.uid))updateDoc(d.ref,{readBy:arrayUnion(currentUser.uid)}).catch(()=>{})})}
-else snap.docChanges().forEach(ch=>{if(ch.type==="added"){const m=ch.doc.data();if(m.senderId!==currentUser.uid){if(!(m.readBy||[]).includes(currentUser.uid))updateDoc(ch.doc.ref,{readBy:arrayUnion(currentUser.uid)}).catch(()=>{});if(notificationPermission==="granted"&&document.hidden)new Notification(c.title,{body:m.voiceData?"🎙 Голосовое сообщение":m.text||"Новое сообщение"})}}});
-},e=>say("Ошибка сообщений: "+errText(e),true));
+ stopMessages?.();
+ stopChatInfo?.();
+
+ activeChat=c;
+ replyTarget=null;
+ firstSnapshot=true;
+
+ $("replyInfo").textContent="";
+ $("chatTitle").textContent=c.title||"Чат";
+ $("chatPresence").textContent=
+  c.type==="group"?
+   (c.members.length+" участников"):
+   (c.other?.online?"🟢 В сети":"⚫ Не в сети");
+
+ $("messages").innerHTML=
+  '<div class="empty">Загружаем сообщения...</div>';
+
+ $("messageInput").disabled=false;
+ $("send").disabled=false;
+ $("pinned").classList.add("hidden");
+ $("typing").textContent="";
+
+ stopChatInfo=onSnapshot(doc(db,"chats",c.id),s=>{
+  if(!s.exists())return;
+  const d=s.data();
+
+  if(d.pinnedMessageText){
+   $("pinned").textContent="📌 Закреплено: "+d.pinnedMessageText;
+   $("pinned").classList.remove("hidden");
+  }else{
+   $("pinned").classList.add("hidden");
+  }
+
+  const typing=Object.entries(d.typing||{})
+   .filter(([uid,v])=>uid!==currentUser.uid&&v)
+   .map(([uid])=>
+    allUsers.find(u=>u.uid===uid)?.name||"Участник"
+   );
+
+  $("typing").textContent=
+   typing.length?(typing.join(", ")+" печатает…"):"";
+ });
+
+ stopMessages=onSnapshot(
+  collection(db,"chats",c.id,"messages"),
+  snap=>{
+   const msgs=snap.docs.map(d=>({
+    id:d.id,...d.data(),ref:d.ref
+   })).sort((a,b)=>
+    (a.createdAt?.toMillis?.()||0)-
+    (b.createdAt?.toMillis?.()||0)
+   );
+
+   renderMessages(msgs);
+
+   if(firstSnapshot){
+    firstSnapshot=false;
+    snap.docs.forEach(d=>{
+     const m=d.data();
+     if(m.senderId!==currentUser.uid&&
+       !(m.readBy||[]).includes(currentUser.uid)){
+      updateDoc(d.ref,{
+       readBy:arrayUnion(currentUser.uid)
+      }).catch(()=>{});
+     }
+    });
+   }else{
+    snap.docChanges().forEach(ch=>{
+     if(ch.type==="added"){
+      const m=ch.doc.data();
+
+      if(m.senderId!==currentUser.uid){
+       if(!(m.readBy||[]).includes(currentUser.uid)){
+        updateDoc(ch.doc.ref,{
+         readBy:arrayUnion(currentUser.uid)
+        }).catch(()=>{});
+       }
+
+       if(notificationPermission==="granted"&&document.hidden){
+        new Notification(c.title,{
+         body:m.voiceData?
+          "🎙 Голосовое сообщение":
+          m.text||"Новое сообщение"
+        });
+       }
+      }
+     }
+    });
+   }
+  },
+  e=>say("Ошибка сообщений: "+errText(e),true)
+ );
 }
+
 async function setTyping(value){
-if(!activeChat||!currentUser)return;
-clearTimeout(typingTimer);
-typingTimer=setTimeout(async()=>{try{await updateDoc(chatRef(),{["typing."+currentUser.uid]:value})}catch(e){}},value?250:0)
+ if(!activeChat||!currentUser)return;
+
+ clearTimeout(typingTimer);
+ typingTimer=setTimeout(async()=>{
+  try{
+   await updateDoc(chatRef(),{
+    ["typing."+currentUser.uid]:value
+   });
+  }catch(e){}
+ },value?250:0);
 }
+
 async function sendMessage(extra={}){
-if(sending||!activeChat)return;
-const input=$("messageInput"),text=input.value.trim();
-if(!text&&!extra.voiceData)return;
-sending=true;$("send").disabled=true;
-try{
-const data={text:text||"",senderId:currentUser.uid,readBy:[currentUser.uid],createdAt:serverTimestamp(),reactions:[]};
-if(replyTarget){data.replyToId=replyTarget.id;data.replyToText=replyTarget.text.slice(0,300)}
-if(extra.voiceData)data.voiceData=extra.voiceData;
-await addDoc(collection(db,"chats",activeChat.id,"messages"),data);
-input.value="";replyTarget=null;$("replyInfo").textContent="";input.placeholder="Напиши сообщение...";
-setTyping(false);say("Отправлено ✓")
-}catch(e){say("Ошибка отправки: "+errText(e),true)}
-finally{sending=false;$("send").disabled=!activeChat}
+ if(sending||!activeChat)return;
+
+ const input=$("messageInput");
+ const text=input.value.trim();
+
+ if(!text&&!extra.voiceData)return;
+
+ sending=true;
+ $("send").disabled=true;
+
+ try{
+  const data={
+   text:text||"",
+   senderId:currentUser.uid,
+   readBy:[currentUser.uid],
+   createdAt:serverTimestamp(),
+   reactions:[]
+  };
+
+  if(replyTarget){
+   data.replyToId=replyTarget.id;
+   data.replyToText=replyTarget.text.slice(0,300);
+  }
+
+  if(extra.voiceData)data.voiceData=extra.voiceData;
+
+  await addDoc(
+   collection(db,"chats",activeChat.id,"messages"),
+   data
+  );
+
+  input.value="";
+  replyTarget=null;
+  $("replyInfo").textContent="";
+  input.placeholder="Напиши сообщение...";
+  setTyping(false);
+  say("Отправлено ✓");
+
+ }catch(e){
+  say("Ошибка отправки: "+errText(e),true);
+ }finally{
+  sending=false;
+  $("send").disabled=!activeChat;
+ }
 }
+
 function renderMessages(messages){
-const box=$("messages");box.replaceChildren();
-if(!messages.length){box.innerHTML='<div class="empty">Пока сообщений нет. Напиши первым 👋</div>';return}
-messages.forEach(m=>{
-const mine=m.senderId===currentUser.uid,b=document.createElement("div");b.className="bubble"+(mine?" mine":"");
-if(m.replyToText){const q=document.createElement("div");q.style.cssText="opacity:.75;border-left:3px solid #9fc5ff;padding-left:7px;margin-bottom:6px;font-size:12px";q.textContent="↪ "+m.replyToText;b.append(q)}
-if(m.voiceData){const audio=document.createElement("audio");audio.controls=true;audio.src=m.voiceData;b.append(audio)}
-if(m.text){const t=document.createElement("div");t.textContent=m.text;b.append(t)}
-const reactions=document.createElement("div");reactions.className="reactions";
-(m.reactions||[]).forEach(r=>{const parts=r.split(":");const emoji=parts[0],uid=parts[1];const rb=document.createElement("button");rb.className="reaction";rb.textContent=emoji+" "+((m.reactions||[]).filter(x=>x.startsWith(emoji+":")).length);rb.onclick=()=>toggleReaction(m,emoji);reactions.append(rb)});
-if((m.reactions||[]).length)b.append(reactions);
-const time=document.createElement("time");const date=m.createdAt?.toDate?.();time.textContent=(date?date.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):"")+(m.editedAt?" · изменено":"");
-if(mine){const read=(m.readBy||[]).some(uid=>uid!==currentUser.uid);time.textContent+="  "+(read?"✓✓":"✓");if(read)time.className="read"}b.append(time);
-const actions=document.createElement("div");actions.className="msg-actions";
-const reply=action("↩ Ответить",()=>{replyTarget={id:m.id,text:m.text||"Голосовое сообщение"};$("replyInfo").textContent="Ответ на: "+replyTarget.text;$("messageInput").placeholder="Напиши ответ..."});
-actions.append(reply);
-["❤️","😂","🔥","👍"].forEach(emoji=>actions.append(action(emoji,()=>toggleReaction(m,emoji))));
-if(mine){actions.append(action("✏️",()=>editMessage(m)));actions.append(action("🗑",()=>removeMessage(m)))}
-actions.append(action("📌",()=>pinMessage(m)));
-b.append(actions);box.append(b)
-});
-box.scrollTop=box.scrollHeight
+ const box=$("messages");
+ box.replaceChildren();
+
+ if(!messages.length){
+  box.innerHTML=
+   '<div class="empty">Пока сообщений нет. Напиши первым 👋</div>';
+  return;
+ }
+
+ messages.forEach(m=>{
+  const mine=m.senderId===currentUser.uid;
+  const b=document.createElement("div");
+  b.className="bubble"+(mine?" mine":"");
+
+  if(m.replyToText){
+   const q=document.createElement("div");
+   q.style.cssText=
+    "opacity:.75;border-left:3px solid #9fc5ff;padding-left:7px;margin-bottom:6px;font-size:12px";
+   q.textContent="↪ "+m.replyToText;
+   b.append(q);
+  }
+
+  if(m.voiceData){
+   const audio=document.createElement("audio");
+   audio.controls=true;
+   audio.src=m.voiceData;
+   b.append(audio);
+  }
+
+  if(m.text){
+   const t=document.createElement("div");
+   t.textContent=m.text;
+   b.append(t);
+  }
+
+  const reactions=document.createElement("div");
+  reactions.className="reactions";
+
+  (m.reactions||[]).forEach(r=>{
+   const emoji=r.split(":")[0];
+   const rb=document.createElement("button");
+   rb.className="reaction";
+   rb.textContent=emoji+" "+
+    m.reactions.filter(x=>x.startsWith(emoji+":")).length;
+   rb.onclick=()=>toggleReaction(m,emoji);
+   reactions.append(rb);
+  });
+
+  if((m.reactions||[]).length)b.append(reactions);
+
+  const time=document.createElement("time");
+  const date=m.createdAt?.toDate?.();
+
+  time.textContent=
+   (date?date.toLocaleTimeString("ru-RU",{
+    hour:"2-digit",minute:"2-digit"
+   }):"")+
+   (m.editedAt?" · изменено":"");
+
+  if(mine){
+   const read=(m.readBy||[]).some(uid=>uid!==currentUser.uid);
+   time.textContent+="  "+(read?"✓✓":"✓");
+   if(read)time.className="read";
+  }
+
+  b.append(time);
+
+  const actions=document.createElement("div");
+  actions.className="msg-actions";
+
+  actions.append(action("↩ Ответить",()=>{
+   replyTarget={
+    id:m.id,
+    text:m.text||"Голосовое сообщение"
+   };
+   $("replyInfo").textContent="Ответ на: "+replyTarget.text;
+   $("messageInput").placeholder="Напиши ответ...";
+  }));
+
+  ["❤️","😂","🔥","👍"].forEach(emoji=>{
+   actions.append(action(emoji,()=>toggleReaction(m,emoji)));
+  });
+
+  if(mine){
+   actions.append(action("✏️",()=>editMessage(m)));
+   actions.append(action("🗑",()=>removeMessage(m)));
+  }
+
+  actions.append(action("📌",()=>pinMessage(m)));
+
+  b.append(actions);
+  box.append(b);
+ });
+
+ box.scrollTop=box.scrollHeight;
 }
-function action(label,fn){const b=document.createElement("button");b.textContent=label;b.onclick=fn;return b}
+
+function action(label,fn){
+ const b=document.createElement("button");
+ b.textContent=label;
+ b.onclick=fn;
+ return b;
+}
+
 async function toggleReaction(m,emoji){
-const key=emoji+":"+currentUser.uid,arr=m.reactions||[];
-try{await updateDoc(doc(db,"chats",activeChat.id,"messages",m.id),{reactions:arr.includes(key)?arrayRemove(key):arrayUnion(key)})}catch(e){say(errText(e),true)}
+ const key=emoji+":"+currentUser.uid;
+ const arr=m.reactions||[];
+
+ try{
+  await updateDoc(
+   doc(db,"chats",activeChat.id,"messages",m.id),
+   {
+    reactions:arr.includes(key)?
+     arrayRemove(key):arrayUnion(key)
+   }
+  );
+ }catch(e){
+  say(errText(e),true);
+ }
 }
+
 async function editMessage(m){
-const value=prompt("Измени сообщение:",m.text||"");if(value===null)return;if(!value.trim())return;
-try{await updateDoc(doc(db,"chats",activeChat.id,"messages",m.id),{text:safeText(value),editedAt:serverTimestamp()})}catch(e){say(errText(e),true)}
+ const value=prompt("Измени сообщение:",m.text||"");
+ if(value===null||!value.trim())return;
+
+ try{
+  await updateDoc(
+   doc(db,"chats",activeChat.id,"messages",m.id),
+   {
+    text:safeText(value),
+    editedAt:serverTimestamp()
+   }
+  );
+ }catch(e){
+  say(errText(e),true);
+ }
 }
+
 async function removeMessage(m){
-if(!confirm("Удалить это сообщение?"))return;
-try{await deleteDoc(doc(db,"chats",activeChat.id,"messages",m.id))}catch(e){say(errText(e),true)}
+ if(!confirm("Удалить это сообщение?"))return;
+
+ try{
+  await deleteDoc(
+   doc(db,"chats",activeChat.id,"messages",m.id)
+  );
+ }catch(e){
+  say(errText(e),true);
+ }
 }
+
 async function pinMessage(m){
-try{await updateDoc(chatRef(),{pinnedMessageId:m.id,pinnedMessageText:(m.text||"Голосовое сообщение").slice(0,180)}) ;say("Сообщение закреплено 📌")}catch(e){say(errText(e),true)}
+ try{
+  await updateDoc(chatRef(),{
+   pinnedMessageId:m.id,
+   pinnedMessageText:
+    (m.text||"Голосовое сообщение").slice(0,180)
+  });
+  say("Сообщение закреплено 📌");
+ }catch(e){
+  say(errText(e),true);
+ }
 }
+
 async function toggleRecording(){
-if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){say("Запись голоса не поддерживается в этом браузере.",true);return}
-if(recording){mediaRecorder.stop();$("voiceButton").textContent="🎙";$("voiceStatus").textContent="Обрабатываем запись...";recording=false;return}
-try{
-const stream=await navigator.mediaDevices.getUserMedia({audio:true});voiceChunks=[];
-mediaRecorder=new MediaRecorder(stream);
-mediaRecorder.ondataavailable=e=>{if(e.data.size)voiceChunks.push(e.data)};
-mediaRecorder.onstop=async()=>{
-stream.getTracks().forEach(t=>t.stop());
-const blob=new Blob(voiceChunks,{type:mediaRecorder.mimeType||"audio/webm"});
-if(blob.size>550000){$("voiceStatus").textContent="Запись слишком большая. Запиши короче.";return}
-const reader=new FileReader();reader.onload=async()=>{try{await sendMessage({voiceData:reader.result});$("voiceStatus").textContent="Голосовое отправлено ✓"}catch(e){$("voiceStatus").textContent=errText(e)}};reader.readAsDataURL(blob)
-};
-mediaRecorder.start();recording=true;$("voiceButton").textContent="■";$("voiceStatus").textContent="Идёт запись… нажми ■ чтобы отправить";
-setTimeout(()=>{if(recording)toggleRecording()},12000)
-}catch(e){say("Не удалось включить микрофон: "+e.message,true)}
+ if(!navigator.mediaDevices?.getUserMedia||
+  !window.MediaRecorder){
+  say("Запись голоса не поддерживается в этом браузере.",true);
+  return;
+ }
+
+ if(recording){
+  mediaRecorder.stop();
+  $("voiceButton").textContent="🎙";
+  $("voiceStatus").textContent="Обрабатываем запись...";
+  recording=false;
+  return;
+ }
+
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({
+   audio:true
+  });
+
+  voiceChunks=[];
+  mediaRecorder=new MediaRecorder(stream);
+
+  mediaRecorder.ondataavailable=e=>{
+   if(e.data.size)voiceChunks.push(e.data);
+  };
+
+  mediaRecorder.onstop=async()=>{
+   stream.getTracks().forEach(t=>t.stop());
+
+   const blob=new Blob(voiceChunks,{
+    type:mediaRecorder.mimeType||"audio/webm"
+   });
+
+   if(blob.size>550000){
+    $("voiceStatus").textContent=
+     "Запись слишком большая. Запиши короче.";
+    return;
+   }
+
+   const reader=new FileReader();
+
+   reader.onload=async()=>{
+    try{
+     await sendMessage({voiceData:reader.result});
+     $("voiceStatus").textContent="Голосовое отправлено ✓";
+    }catch(e){
+     $("voiceStatus").textContent=errText(e);
+    }
+   };
+
+   reader.readAsDataURL(blob);
+  };
+
+  mediaRecorder.start();
+  recording=true;
+  $("voiceButton").textContent="■";
+  $("voiceStatus").textContent=
+   "Идёт запись… нажми ■ чтобы отправить";
+
+  setTimeout(()=>{
+   if(recording)toggleRecording();
+  },12000);
+
+ }catch(e){
+  say("Не удалось включить микрофон: "+e.message,true);
+ }
 }
-setTimeout(()=>{if(recording&&mediaRecorder?.state==="recording")mediaRecorder.stop()},13000);
-$("messageInput").addEventListener("focus",()=>{});
 </script>
 </body>
 </html>
