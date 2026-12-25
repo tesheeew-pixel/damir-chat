@@ -81,6 +81,13 @@ textarea{resize:vertical;min-height:75px}
  border-radius:50%;background:#2785ff;color:white;font-size:11px;
  font-weight:900;flex:none
 }
+.unread-badge{
+ min-width:22px;height:22px;padding:0 7px;border-radius:20px;
+ display:inline-flex;align-items:center;justify-content:center;
+ background:#ed3d55;color:white;font-size:12px;font-weight:800;
+ flex:none;box-shadow:0 2px 8px #ed3d5540
+}
+.unread-badge.zero{display:none}
 #messages{
  height:43vh;overflow-y:auto;display:flex;flex-direction:column;
  gap:9px;padding:8px 2px
@@ -151,8 +158,6 @@ audio{max-width:230px;width:100%;height:34px;margin-top:5px}
 .profile-action small{display:block;color:var(--muted);margin-top:3px}
 #groupsView{min-height:55vh}
 .group-empty{text-align:center;padding:30px 10px;color:var(--muted)}
-
-/* Выбор фотографии */
 .photo-tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .photo-tools button{flex:1;min-width:130px}
 #photoPicker{display:none}
@@ -195,7 +200,6 @@ audio{max-width:230px;width:100%;height:34px;margin-top:5px}
 </section>
 
 <section id="workspace" class="hidden">
-
 <section id="chatsView">
  <div id="app">
   <section id="users" class="panel">
@@ -253,27 +257,21 @@ audio{max-width:230px;width:100%;height:34px;margin-top:5px}
   <div class="profile-form">
    <label>Имя</label>
    <input id="profileName" maxlength="40" placeholder="Твоё имя">
-
    <label>О себе</label>
    <textarea id="profileAbout" maxlength="160" placeholder="Расскажи о себе"></textarea>
-
    <label>Фотография профиля</label>
    <div class="photo-preview-row">
     <img id="photoPreview" alt="Предпросмотр фотографии">
     <div class="photo-hint">Здесь будет отображаться выбранная фотография.</div>
    </div>
-
    <input id="photoPicker" type="file" accept="image/*">
-
    <div class="photo-tools">
     <button id="choosePhoto" class="secondary">📷 Выбрать из медиатеки</button>
     <button id="removePhoto" class="secondary">🗑 Удалить фото</button>
    </div>
    <div id="photoStatus"></div>
-
    <label>Или вставь ссылку на фотографию</label>
    <input id="profileAvatar" type="url" placeholder="https://example.com/photo.jpg">
-
    <p class="muted">Фотография из медиатеки автоматически сжимается перед сохранением.</p>
    <button id="saveProfile" class="primary">Сохранить профиль</button>
    <button id="closeProfile" class="secondary">Закрыть</button>
@@ -302,7 +300,7 @@ audio{max-width:230px;width:100%;height:34px;margin-top:5px}
  </section>
 
  <div class="panel muted" style="text-align:center">
-  DAMIR CHAT · Версия 2.1
+  DAMIR CHAT · Версия 2.2
   <br><span style="font-size:12px">Создано с ❤️</span>
  </div>
 </section>
@@ -325,7 +323,8 @@ import{
 }from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{
  getFirestore,collection,doc,setDoc,addDoc,onSnapshot,
- serverTimestamp,updateDoc,deleteDoc,arrayUnion,arrayRemove,query,where
+ serverTimestamp,updateDoc,deleteDoc,arrayUnion,arrayRemove,query,where,
+ increment
 }from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
@@ -345,16 +344,13 @@ const $=id=>document.getElementById(id);
 const CREATOR_EMAIL="tesheeew@gmail.com";
 const CREATOR_NICK="DamirAI_sozdatel";
 
-let registering=true,currentUser=null,allUsers=[],activeChat=null;
+let registering=true,currentUser=null,allUsers=[],allChats=[],activeChat=null;
 let stopMessages=null,stopUsers=null,stopChats=null,stopChatInfo=null;
 let presenceTimer=null,typingTimer=null,replyTarget=null,sending=false;
 let notificationPermission="default",firstSnapshot=true;
 let mediaRecorder=null,voiceChunks=[],recording=false;
 let currentTab="chats";
-
-/* Новые переменные фотографии */
-let selectedAvatarData=null;
-let removeAvatarRequested=false;
+let selectedAvatarData=null,removeAvatarRequested=false;
 
 function isCreator(u){
  return(u?.email||"").toLowerCase()===CREATOR_EMAIL;
@@ -396,6 +392,33 @@ function makeAvatar(el,u,large=false){
  if(u?.avatar){
   el.style.backgroundImage=`url("${String(u.avatar).replace(/["\\]/g,"")}")`;
   el.textContent="";
+ }
+}
+
+/* Счётчик непрочитанных сообщений */
+function unreadCount(chat){
+ const n=Number(chat?.unreadCounts?.[currentUser?.uid]||0);
+ return Math.max(0,n);
+}
+function makeUnreadBadge(count){
+ const badge=document.createElement("span");
+ badge.className="unread-badge"+(count>0?"":" zero");
+ badge.textContent=count>99?"99+":String(count);
+ return badge;
+}
+function findDirectChat(uid){
+ return allChats.find(c=>c.type==="direct"&&
+  Array.isArray(c.members)&&
+  c.members.includes(currentUser.uid)&&c.members.includes(uid));
+}
+async function markChatRead(chatId){
+ if(!currentUser||!chatId)return;
+ try{
+  await updateDoc(doc(db,"chats",chatId),{
+   ["unreadCounts."+currentUser.uid]:0
+  });
+ }catch(e){
+  console.warn("Не удалось обнулить счётчик:",e);
  }
 }
 
@@ -503,7 +526,6 @@ $("saveProfile").onclick=saveProfile;
 $("createGroup").onclick=createGroup;
 $("voiceButton").onclick=toggleRecording;
 
-/* Авторизация */
 onAuthStateChanged(auth,async user=>{
  currentUser=user;
  $("auth").classList.toggle("hidden",!!user);
@@ -512,7 +534,7 @@ onAuthStateChanged(auth,async user=>{
 
  stopAll();
  clearInterval(presenceTimer);
- activeChat=null;allUsers=[];
+ activeChat=null;allUsers=[];allChats=[];
  $("profilePanel").classList.add("hidden");
  $("adminPanel").classList.add("hidden");
 
@@ -562,7 +584,7 @@ window.addEventListener("pagehide",()=>{
  if(currentUser)setPresence(false);
 });
 
-/* Открытие настроек профиля */
+/* Настройки профиля */
 function openProfile(){
  const me=allUsers.find(u=>u.uid===currentUser.uid)||{};
  selectedAvatarData=null;
@@ -575,156 +597,96 @@ function openProfile(){
  $("profilePanel").classList.remove("hidden");
  $("profilePanel").scrollIntoView({behavior:"smooth"});
 }
-
-/* Предпросмотр выбранного изображения */
 function updatePhotoPreview(src){
  const img=$("photoPreview");
- if(src){
-  img.src=src;
- }else{
-  img.removeAttribute("src");
- }
+ if(src)img.src=src;
+ else img.removeAttribute("src");
 }
-
-/* Сжатие изображения в JPEG и перевод в Base64.
-   Цель: не более 260 КБ, чтобы оставить запас до лимита Firestore. */
 function compressImage(file){
  return new Promise((resolve,reject)=>{
   if(!file.type.startsWith("image/")){
    reject(new Error("Выбери файл изображения."));return;
   }
-
   const objectUrl=URL.createObjectURL(file);
   const image=new Image();
-
   image.onload=()=>{
    try{
-    let width=image.naturalWidth;
-    let height=image.naturalHeight;
-    if(!width||!height)throw new Error("Не удалось прочитать изображение.");
-
-    const maxSide=512;
-    const scale=Math.min(1,maxSide/Math.max(width,height));
-    width=Math.round(width*scale);
-    height=Math.round(height*scale);
-
     const canvas=document.createElement("canvas");
     const ctx=canvas.getContext("2d");
     if(!ctx)throw new Error("Не удалось обработать изображение.");
-
     let data="";
     const sizes=[512,440,380,320,280];
     const qualities=[0.78,0.68,0.58,0.48];
-
     for(const size of sizes){
      const ratio=Math.min(1,size/Math.max(image.naturalWidth,image.naturalHeight));
      canvas.width=Math.max(1,Math.round(image.naturalWidth*ratio));
      canvas.height=Math.max(1,Math.round(image.naturalHeight*ratio));
-     ctx.clearRect(0,0,canvas.width,canvas.height);
      ctx.fillStyle="#ffffff";
      ctx.fillRect(0,0,canvas.width,canvas.height);
      ctx.drawImage(image,0,0,canvas.width,canvas.height);
-
      for(const quality of qualities){
       data=canvas.toDataURL("image/jpeg",quality);
-      const approximateBytes=Math.floor((data.length- "data:image/jpeg;base64,".length)*0.75);
-      if(approximateBytes<=260*1024){
-       URL.revokeObjectURL(objectUrl);
-       resolve(data);return;
+      const bytes=Math.floor((data.length- "data:image/jpeg;base64,".length)*0.75);
+      if(bytes<=260*1024){
+       URL.revokeObjectURL(objectUrl);resolve(data);return;
       }
      }
     }
-
     URL.revokeObjectURL(objectUrl);
     reject(new Error("Фото слишком большое. Попробуй другое изображение."));
-   }catch(e){
-    URL.revokeObjectURL(objectUrl);reject(e);
-   }
+   }catch(e){URL.revokeObjectURL(objectUrl);reject(e);}
   };
-
   image.onerror=()=>{
    URL.revokeObjectURL(objectUrl);
-   reject(new Error("Не удалось открыть эту фотографию. Попробуй выбрать JPG или PNG."));
+   reject(new Error("Не удалось открыть фотографию."));
   };
   image.src=objectUrl;
  });
 }
-
-/* Открыть медиатеку */
 $("choosePhoto").onclick=()=>$("photoPicker").click();
-
 $("photoPicker").addEventListener("change",async()=>{
  const file=$("photoPicker").files?.[0];
  if(!file)return;
-
  $("choosePhoto").disabled=true;
  $("photoStatus").textContent="Обрабатываем фотографию…";
-
  try{
   const data=await compressImage(file);
-  selectedAvatarData=data;
-  removeAvatarRequested=false;
+  selectedAvatarData=data;removeAvatarRequested=false;
   $("profileAvatar").value="";
   updatePhotoPreview(data);
-  const kb=Math.round(data.length*0.75/1024);
-  $("photoStatus").textContent="Фото готово к сохранению ✓ Примерно "+kb+" КБ";
- }catch(e){
-  $("photoStatus").textContent=e.message||"Не удалось обработать фото.";
- }finally{
-  $("choosePhoto").disabled=false;
-  $("photoPicker").value="";
- }
+  $("photoStatus").textContent="Фото готово к сохранению ✓";
+ }catch(e){$("photoStatus").textContent=e.message||"Ошибка обработки фото.";}
+ finally{$("choosePhoto").disabled=false;$("photoPicker").value="";}
 });
-
-/* Удалить выбранное фото */
 $("removePhoto").onclick=()=>{
- selectedAvatarData=null;
- removeAvatarRequested=true;
- $("profileAvatar").value="";
- updatePhotoPreview("");
+ selectedAvatarData=null;removeAvatarRequested=true;
+ $("profileAvatar").value="";updatePhotoPreview("");
  $("photoStatus").textContent="Фотография будет удалена после сохранения.";
 };
-
-/* Сохранить профиль и фотографию */
 async function saveProfile(){
  const name=$("profileName").value.trim();
  const about=$("profileAbout").value.trim().slice(0,160);
  const avatarLink=$("profileAvatar").value.trim();
-
  if(!name){say("Имя не может быть пустым.",true);return;}
-
  if(!selectedAvatarData&&!removeAvatarRequested&&avatarLink&&
   !/^https:\/\/.+/i.test(avatarLink)){
-  say("Ссылка на фотографию должна начинаться с https://",true);return;
+  say("Ссылка должна начинаться с https://",true);return;
  }
-
  let avatar="";
- if(selectedAvatarData){
-  avatar=selectedAvatarData;
- }else if(!removeAvatarRequested){
-  avatar=avatarLink;
- }else{
-  avatar="";
- }
-
+ if(selectedAvatarData)avatar=selectedAvatarData;
+ else if(!removeAvatarRequested)avatar=avatarLink;
  $("saveProfile").disabled=true;
  $("photoStatus").textContent="Сохраняем профиль…";
-
  try{
   await updateProfile(currentUser,{displayName:name});
   await updateDoc(doc(db,"users",currentUser.uid),{name,about,avatar});
-
-  selectedAvatarData=null;
-  removeAvatarRequested=false;
+  selectedAvatarData=null;removeAvatarRequested=false;
   $("profilePanel").classList.add("hidden");
-  updateProfileScreen();
-  say("Профиль и фотография обновлены ✓");
+  updateProfileScreen();say("Профиль и фотография обновлены ✓");
  }catch(e){
   say("Не удалось сохранить профиль: "+errText(e),true);
   $("photoStatus").textContent="Не удалось сохранить. Проверь соединение и правила Firestore.";
- }finally{
-  $("saveProfile").disabled=false;
- }
+ }finally{$("saveProfile").disabled=false;}
 }
 
 /* Пользователи */
@@ -737,18 +699,16 @@ function watchUsers(){
   if(isCreator(currentUser))renderAdminUsers();
  },e=>say(errText(e),true));
 }
-
 function renderUsers(){
- const box=$("userList");
- box.replaceChildren();
+ const box=$("userList");box.replaceChildren();
  const term=$("search").value.trim().toLowerCase();
  const users=allUsers.filter(u=>
   u.uid!==currentUser.uid&&displayName(u).toLowerCase().includes(term)
  );
  if(!users.length){box.textContent="Пользователей пока нет.";return;}
-
  users.forEach(u=>{
   const b=document.createElement("button");
+  const direct=findDirectChat(u.uid);
   b.className="user"+(activeChat?.members?.length===2&&
    activeChat.members.includes(u.uid)?" selected":"");
   const a=document.createElement("span");makeAvatar(a,u);
@@ -757,10 +717,12 @@ function renderUsers(){
   n.append(document.createTextNode(displayName(u)),verifiedMark(u)||document.createTextNode(""));
   const sm=document.createElement("small");
   sm.textContent=u.online?"🟢 В сети":"⚫ Не в сети";
-  info.append(n,sm);b.append(a,info);b.onclick=()=>openDirect(u);box.append(b);
+  info.append(n,sm);
+  b.append(a,info,makeUnreadBadge(direct?unreadCount(direct):0));
+  b.onclick=()=>openDirect(u);
+  box.append(b);
  });
 }
-
 function renderAdminUsers(){
  if(!isCreator(currentUser))return;
  const box=$("adminUsers");box.replaceChildren();
@@ -768,7 +730,6 @@ function renderAdminUsers(){
  const users=allUsers.filter(u=>u.uid!==currentUser.uid&&
   (displayName(u).toLowerCase().includes(term)||(u.email||"").toLowerCase().includes(term)));
  if(!users.length){box.textContent="Пользователей не найдено.";return;}
-
  users.forEach(u=>{
   const row=document.createElement("div");row.className="admin-user";
   const avatar=document.createElement("span");makeAvatar(avatar,u);
@@ -784,7 +745,6 @@ function renderAdminUsers(){
   row.append(avatar,info,btn);box.append(row);
  });
 }
-
 async function changeVerification(u,value,btn){
  if(!isCreator(currentUser)){say("Нет доступа.",true);return;}
  if(!confirm((value?"Выдать":"Снять")+" синюю галочку пользователю "+displayName(u)+"?"))return;
@@ -796,13 +756,15 @@ async function changeVerification(u,value,btn){
  finally{btn.disabled=false;}
 }
 
-/* Группы */
+/* Список групп и всех чатов */
 function watchGroups(){
  stopChats=onSnapshot(
   query(collection(db,"chats"),where("members","array-contains",currentUser.uid)),
   s=>{
+   allChats=s.docs.map(d=>({id:d.id,...d.data()}));
+   renderUsers();
    const box=$("groupList");box.replaceChildren();
-   const groups=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.type==="group");
+   const groups=allChats.filter(c=>c.type==="group");
    if(!groups.length){
     const empty=document.createElement("div");
     empty.className="group-empty";
@@ -817,12 +779,13 @@ function watchGroups(){
     title.textContent=c.title||"Группа";
     const small=document.createElement("small");
     small.textContent=(c.members?.length||0)+" участников";
-    t.append(title,small);b.append(a,t);
+    t.append(title,small);
+    b.append(a,t,makeUnreadBadge(unreadCount(c)));
     b.onclick=()=>{openGroup(c);switchTab("chats");};
     box.append(b);
    });
   },
-  e=>say("Ошибка загрузки групп: "+errText(e),true)
+  e=>say("Ошибка загрузки чатов: "+errText(e),true)
  );
 }
 
@@ -849,7 +812,7 @@ async function createGroup(){
  const data={
   members,type:"group",title:title.trim().slice(0,50),
   createdBy:currentUser.uid,createdAt:serverTimestamp(),
-  updatedAt:serverTimestamp(),typing:{}
+  updatedAt:serverTimestamp(),typing:{},unreadCounts:{}
  };
  try{
   await setDoc(doc(db,"chats",id),data);
@@ -869,7 +832,7 @@ async function openChat(c){
  $("messages").innerHTML='<div class="empty">Загружаем сообщения...</div>';
  $("messageInput").disabled=false;$("send").disabled=false;
  $("pinned").classList.add("hidden");$("typing").textContent="";
-
+ markChatRead(c.id);
  stopChatInfo=onSnapshot(doc(db,"chats",c.id),s=>{
   if(!s.exists())return;
   const d=s.data();
@@ -882,7 +845,6 @@ async function openChat(c){
    .map(([uid])=>allUsers.find(u=>u.uid===uid)?.name||"Участник");
   $("typing").textContent=typing.length?(typing.join(", ")+" печатает…"):"";
  });
-
  stopMessages=onSnapshot(collection(db,"chats",c.id,"messages"),snap=>{
   const msgs=snap.docs.map(d=>({id:d.id,...d.data(),ref:d.ref}))
    .sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));
@@ -890,17 +852,22 @@ async function openChat(c){
 
   if(firstSnapshot){
    firstSnapshot=false;
+   let hasUnread=false;
    snap.docs.forEach(d=>{
     const m=d.data();
     if(m.senderId!==currentUser.uid&&!(m.readBy||[]).includes(currentUser.uid)){
+     hasUnread=true;
      updateDoc(d.ref,{readBy:arrayUnion(currentUser.uid)}).catch(()=>{});
     }
    });
+   if(hasUnread)markChatRead(c.id);
   }else{
+   let receivedNew=false;
    snap.docChanges().forEach(ch=>{
     if(ch.type==="added"){
      const m=ch.doc.data();
      if(m.senderId!==currentUser.uid){
+      receivedNew=true;
       if(!(m.readBy||[]).includes(currentUser.uid)){
        updateDoc(ch.doc.ref,{readBy:arrayUnion(currentUser.uid)}).catch(()=>{});
       }
@@ -910,6 +877,7 @@ async function openChat(c){
      }
     }
    });
+   if(receivedNew)markChatRead(c.id);
   }
  },e=>say("Ошибка сообщений: "+errText(e),true));
 }
@@ -938,7 +906,26 @@ async function sendMessage(extra={}){
    data.replyToText=replyTarget.text.slice(0,300);
   }
   if(extra.voiceData)data.voiceData=extra.voiceData;
+
   await addDoc(collection(db,"chats",activeChat.id,"messages"),data);
+
+  /* Обновляем счётчики всем остальным участникам */
+  const updates={
+   updatedAt:serverTimestamp(),
+   lastMessage:extra.voiceData?"🎙 Голосовое сообщение":text.slice(0,180),
+   lastMessageSenderId:currentUser.uid
+  };
+  (activeChat.members||[]).forEach(uid=>{
+   if(uid!==currentUser.uid){
+    updates["unreadCounts."+uid]=increment(1);
+   }
+  });
+  try{
+   await updateDoc(doc(db,"chats",activeChat.id),updates);
+  }catch(counterError){
+   console.warn("Сообщение отправлено, но счётчик не обновился:",counterError);
+  }
+
   input.value="";replyTarget=null;$("replyInfo").textContent="";
   input.placeholder="Напиши сообщение...";setTyping(false);say("Отправлено ✓");
  }catch(e){say("Ошибка отправки: "+errText(e),true);}
@@ -995,7 +982,6 @@ function renderMessages(messages){
  });
  box.scrollTop=box.scrollHeight;
 }
-
 function action(label,fn){
  const b=document.createElement("button");b.textContent=label;b.onclick=fn;return b;
 }
