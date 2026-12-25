@@ -1,11 +1,9 @@
-
 const CACHE_NAME = "damir-chat-pwa-v2";
 
 const APP_FILES = [
   "./",
   "./index.html",
-  "./manifest.json",
-  "./damir-chat-icon.png"
+  "./manifest.json"
 ];
 
 self.addEventListener("install", event => {
@@ -41,26 +39,16 @@ self.addEventListener("fetch", event => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME)
-              .then(cache => cache.put("./index.html", copy));
-          }
-          return response;
-        })
-        .catch(async () => {
-          return await caches.match("./index.html") ||
-                 await caches.match("./");
-        })
+      fetch(request).catch(() =>
+        caches.match("./index.html")
+      )
     );
     return;
   }
 
   event.respondWith(
-    caches.match(request).then(cached => {
-      return cached || fetch(request);
-    })
+    caches.match(request).then(cached =>
+      cached || fetch(request)
+    )
   );
 });
